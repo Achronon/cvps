@@ -5,7 +5,7 @@ go 1.26.11
 require (
 	github.com/briandowns/spinner v1.23.0
 	github.com/fatih/color v1.14.1
-	github.com/gobwas/glob v0.2.3
+	github.com/gobwas/glob v1.1.0
 	github.com/gorilla/websocket v1.5.3
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c
 	github.com/schollz/progressbar/v3 v3.19.0
