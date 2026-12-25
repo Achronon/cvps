@@ -24,7 +24,8 @@ This public repo holds a copy of the source and its CI. The source of record is 
 
 - `~/.cvps/config.yaml`: API address, default sizes, sync settings, and the API key, access token or `token_command`. The file is created with mode 0600 in a folder created with mode 0700 (`Save` in `internal/config/config.go`). Keys and tokens are stored as plain text.
 - `./.cvps.yaml`: the ID and name of the sandbox that belongs to this folder. `cvps up` writes it and `cvps down` removes it (`internal/cmd/up.go`, `internal/cmd/down.go`).
-- `cvps sync` changes your local folder too. It syncs both ways unless you pass `--one-way=local-to-remote`. With `--one-way=remote-to-local` the local folder becomes a copy of the sandbox (`internal/cmd/sync.go`, `CreateSession` in `internal/mutagen/mutagen.go`).
+- `cvps sync` changes your local folder too, because it syncs both ways by default. With `--one-way=local-to-remote` it only sends changes from your folder to the sandbox, and leaves files that were changed or added in the sandbox alone.
+- **Do not use `cvps sync --one-way=remote-to-local`.** A bug makes it work the wrong way round: it overwrites `/workspace` in the sandbox with your local folder and deletes files that exist only in the sandbox (`CreateSession` in `internal/mutagen/mutagen.go`).
 - `cvps file put`, `cvps migrate` and `cvps secret create --value-file` only read local files.
 
 **Environment variables**
