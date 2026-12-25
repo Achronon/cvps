@@ -12,12 +12,17 @@ This public repo holds a copy of the CLI source, its CI builds and the release d
 |---------|-------------|
 | `cvps login` | Authenticate with ClaudeVPS |
 | `cvps logout` | Log out |
+| `cvps whoami` | Show the current user |
 | `cvps up` | Provision new sandbox |
 | `cvps down` | Terminate sandbox |
+| `cvps start`, `stop`, `restart` | Start, stop or restart a sandbox |
+| `cvps deploy` | Deploy an image to a service sandbox |
 | `cvps status` | Show sandbox status |
+| `cvps logs` | Show recent sandbox logs |
 | `cvps connect` | Open terminal to sandbox |
 | `cvps exec` | Run a command in a sandbox non-interactively (exit code propagated) |
 | `cvps sync` | Start file synchronization |
+| `cvps file put` | Upload one text file |
 | `cvps migrate` | Upload local workspace |
 | `cvps config` | Manage configuration |
 | `cvps token` | Mint/manage API tokens for agents (scopes enforced by the backend) |
@@ -81,8 +86,12 @@ See `docs/distribution.md` for public Homebrew tap and release automation setup.
 #### From Source
 
 ```bash
-go install github.com/achronon/cvps/cmd/cvps@latest
+git clone https://github.com/Achronon/cvps.git
+cd cvps
+make build   # writes bin/cvps
 ```
+
+`go install ...@latest` does not work, because `go.mod` has a `replace` line.
 
 ### Quick Start
 
@@ -109,29 +118,15 @@ cvps down
 If `cvps status` says no sandbox context, either create one with `cvps up`, list all with
 `cvps status --all`, or pass an explicit sandbox ID like `cvps status sbx-abc123`.
 
-If `cvps connect <sandbox-id>` reports `sandbox is not running (status: RUNNING)`,
-upgrade to `v0.1.4+`:
+`cvps connect <arg>` treats `<arg>` as a sandbox ID. To connect by name, use the
+exact name:
 
 ```bash
-brew update
-brew upgrade cvps
-cvps version
-```
-
-Then connect directly from the `status --all` output:
-
-```bash
-cvps status --all
-cvps connect <sandbox-id>
-# or by exact name
 cvps connect --name <sandbox-name>
 ```
 
-`cvps connect <arg>` treats `<arg>` as a sandbox ID. To connect by name, use
-`cvps connect --name <sandbox-name>`.
-
-`--method websocket` is currently unsupported in the CLI because the backend terminal
-transport is Socket.IO. Use the default SSH method.
+`cvps connect` uses SSH when the sandbox offers it and `ssh` is installed, and a
+WebSocket terminal otherwise. `--method ssh` or `--method websocket` picks one.
 
 ### Configuration
 
@@ -168,9 +163,9 @@ cvps config set token_command "op read op://vault/cvps/token"
 Credential precedence: env (`CVPS_API_TOKEN` > `CVPS_TOKEN` > `CVPS_API_KEY`)
 > `token_command` > stored config (`access_token` then `api_key`).
 
-Pass `--no-interactive` to make any command that would prompt (login method
-chooser, `down` confirmation, `secret rm` confirmation, `secret create`
-hidden prompt) fail fast with a clear error instead of hanging an agent.
+Pass `--no-interactive` and commands that would ask a question (`login`,
+`connect` without a login, `down`, `migrate`, `secret create`, `secret rm`) fail
+with an error instead of waiting for an answer.
 
 Attach an existing secret to a running sandbox and roll the workload so
 environment variables are re-read:
@@ -196,7 +191,7 @@ cvps allow revoke cortex-brain --to cortex-worker:8788
 | `CVPS_TOKEN` | API token (alias; injected by the provisioner for in-sandbox use) |
 | `CVPS_API_KEY` | API key (legacy alias) |
 | `CVPS_TOKEN_COMMAND` | Shell command whose stdout is the token (overrides `token_command`) |
-| `CVPS_API_URL` | API URL (overrides config) |
+| `CVPS_API_URL` | API URL (overrides config; `login`, `logout` and `config set` save it to the config file) |
 
 ## Check it
 
