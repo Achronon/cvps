@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Etc/UTC }
+    open-pull-requests-limit: 3
+    cooldown: { default-days: 3 }
+    commit-message: { prefix: chore(deps) }
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+
+  # Actions are a separate ecosystem and always need their own entry.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "06:00", timezone: Etc/UTC }
+    open-pull-requests-limit: 2
+    commit-message: { prefix: chore(deps) }
+    groups:
+      actions:
+        patterns: ["*"]

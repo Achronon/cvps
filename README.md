@@ -1,10 +1,34 @@
 # CVPS CLI
 
+## What it is
+
 Command-line interface for managing ClaudeVPS sandboxes.
 
-## Installation
+This public repo holds a copy of the CLI source, its CI builds and the release downloads. The source of record and the release job are in the private `Achronon/claudevps` repo; see [`docs/distribution.md`](docs/distribution.md).
 
-### macOS (Homebrew)
+### Commands
+
+| Command | Description |
+|---------|-------------|
+| `cvps login` | Authenticate with ClaudeVPS |
+| `cvps logout` | Log out |
+| `cvps up` | Provision new sandbox |
+| `cvps down` | Terminate sandbox |
+| `cvps status` | Show sandbox status |
+| `cvps connect` | Open terminal to sandbox |
+| `cvps exec` | Run a command in a sandbox non-interactively (exit code propagated) |
+| `cvps sync` | Start file synchronization |
+| `cvps migrate` | Upload local workspace |
+| `cvps config` | Manage configuration |
+| `cvps token` | Mint/manage API tokens for agents (scopes enforced by the backend) |
+| `cvps secret` | Create/list/delete secrets and attach/detach them to running sandboxes |
+| `cvps allow` | Manage same-tenant sandbox-to-sandbox reachability rules |
+
+## Run it
+
+### Installation
+
+#### macOS (Homebrew)
 
 ```bash
 # Requires public tap repo: Achronon/homebrew-tap
@@ -12,7 +36,7 @@ brew tap Achronon/tap
 brew install cvps
 ```
 
-### Quick Install Script (macOS/Linux)
+#### Quick Install Script (macOS/Linux)
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Achronon/cvps/main/scripts/install.sh | sh
@@ -20,7 +44,7 @@ curl -fsSL https://raw.githubusercontent.com/Achronon/cvps/main/scripts/install.
 
 The installer verifies SHA256 checksums from the GitHub release before install.
 
-### Linux
+#### Linux
 
 ```bash
 # AMD64
@@ -32,7 +56,7 @@ curl -L https://github.com/Achronon/cvps/releases/latest/download/cvps-linux-arm
 chmod +x /usr/local/bin/cvps
 ```
 
-### Alpine / Minimal Linux
+#### Alpine / Minimal Linux
 
 ```bash
 apk add --no-cache curl ca-certificates
@@ -40,7 +64,7 @@ update-ca-certificates
 curl -fsSL https://raw.githubusercontent.com/Achronon/cvps/main/scripts/install.sh | sh
 ```
 
-### Windows
+#### Windows
 
 Download from [GitHub Releases](https://github.com/Achronon/cvps/releases)
 or use winget:
@@ -50,17 +74,17 @@ or use winget:
 # winget install achronon.cvps
 ```
 
-### Distribution Setup (Maintainers)
+#### Distribution Setup (Maintainers)
 
 See `docs/distribution.md` for public Homebrew tap and release automation setup.
 
-### From Source
+#### From Source
 
 ```bash
 go install github.com/achronon/cvps/cmd/cvps@latest
 ```
 
-## Quick Start
+### Quick Start
 
 ```bash
 # Login
@@ -109,25 +133,7 @@ cvps connect --name <sandbox-name>
 `--method websocket` is currently unsupported in the CLI because the backend terminal
 transport is Socket.IO. Use the default SSH method.
 
-## Commands
-
-| Command | Description |
-|---------|-------------|
-| `cvps login` | Authenticate with ClaudeVPS |
-| `cvps logout` | Log out |
-| `cvps up` | Provision new sandbox |
-| `cvps down` | Terminate sandbox |
-| `cvps status` | Show sandbox status |
-| `cvps connect` | Open terminal to sandbox |
-| `cvps exec` | Run a command in a sandbox non-interactively (exit code propagated) |
-| `cvps sync` | Start file synchronization |
-| `cvps migrate` | Upload local workspace |
-| `cvps config` | Manage configuration |
-| `cvps token` | Mint/manage API tokens for agents (scopes enforced by the backend) |
-| `cvps secret` | Create/list/delete secrets and attach/detach them to running sandboxes |
-| `cvps allow` | Manage same-tenant sandbox-to-sandbox reachability rules |
-
-## Configuration
+### Configuration
 
 Config file: `~/.cvps/config.yaml`
 
@@ -143,7 +149,7 @@ defaults:
   storage_gb: 5
 ```
 
-## Headless / agent auth
+### Headless / agent auth
 
 No browser, no TTY, token never on argv:
 
@@ -182,7 +188,7 @@ cvps allow list cortex-brain
 cvps allow revoke cortex-brain --to cortex-worker:8788
 ```
 
-## Environment Variables
+### Environment Variables
 
 | Variable | Description |
 |----------|-------------|
@@ -192,32 +198,42 @@ cvps allow revoke cortex-brain --to cortex-worker:8788
 | `CVPS_TOKEN_COMMAND` | Shell command whose stdout is the token (overrides `token_command`) |
 | `CVPS_API_URL` | API URL (overrides config) |
 
-## Development
-
-### Build
+## Check it
 
 ```bash
-make build
+make setup   # download the Go modules
+make check   # the tests and the four platform builds, the same as CI
+make test    # only the tests
+make lint    # golangci-lint, not part of CI
 ```
 
-### Test
+`make build` builds `bin/cvps` for this machine. `make clean` removes `bin/` and `dist/`.
+
+## Ship it
+
+Nothing is released from this repo. `Achronon/claudevps` publishes the binaries and checksums to the GitHub releases here, and `Achronon/homebrew-tap` picks them up on its own schedule. `make release` only prints this. See [`docs/distribution.md`](docs/distribution.md).
+
+To go back to an older version, install that release:
 
 ```bash
-make test
+curl -fsSL https://raw.githubusercontent.com/Achronon/cvps/main/scripts/install.sh | CVPS_VERSION=vX.Y.Z sh
 ```
 
-### Lint
+## Where things are
 
-```bash
-make lint
-```
+| Path | What it is |
+|---|---|
+| `cmd/cvps/` | Program entry point |
+| `internal/` | All packages; [`docs/architecture.md`](docs/architecture.md) lists each one |
+| `scripts/install.sh` | The installer that the command above downloads |
+| `scripts/build-platform.sh` | Builds one platform, used by `make check` and CI |
+| `scripts/verify-up-command.sh` | Old one-off check of `cvps up` |
+| `docs/architecture.md` | Parts, data, dependencies and how it ships |
+| `docs/authentication.md` | Login methods in detail |
+| `docs/distribution.md` | Release and Homebrew setup |
+| `docs/up-command-implementation.md` | Record of how `cvps up` was first built |
+| `AGENTS.md` | Rules and facts for agents |
 
-### Clean
-
-```bash
-make clean
-```
-
-## License
+### License
 
 Proprietary - ClaudeVPS SaaS
