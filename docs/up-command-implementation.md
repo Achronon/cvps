@@ -1,5 +1,7 @@
 # CVPS Up Command Implementation Summary
 
+This is the record written when `cvps up` was first built. Statuses, paths and next steps below are from that time.
+
 ## Overview
 Implemented the `cvps up` command for provisioning remote sandboxes on claudevps.com.
 
@@ -107,7 +109,7 @@ cvps up -n my-sandbox -d
 ## Next Steps
 
 1. **Restore network connectivity** to complete dependency resolution
-2. Run verification script: `./verify-up-command.sh`
+2. Run verification script: `./scripts/verify-up-command.sh`
 3. Address any test failures or lint issues
 4. Submit for code review
 5. Move task to `done/` upon approval

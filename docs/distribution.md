@@ -32,7 +32,7 @@ and publishes versioned binaries and checksums to the public
 `Achronon/cvps` GitHub releases. Publish releases through the monorepo's CLI
 release workflow using its reviewed source commit.
 
-The public repository's `.github/workflows/build-cli.yml` runs Go tests and
+The public repository's `.github/workflows/ci.yml` runs Go tests and
 cross-platform builds on pull requests and `main`. Its outputs are CI
 artifacts, not release assets. It has read-only repository permissions and
 does not run on version tags or publish releases. Do not restore a second

@@ -1,4 +1,4 @@
-name: Build CVPS CLI
+name: CI
 
 on:
   push:
@@ -20,9 +20,12 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Run tests
-        run: go test -v ./...
+      # Runs the whole gate: the tests and all four builds.
+      - name: Run the gate
+        run: make check
 
+  # Same builds as in `make check`, once more per platform to keep the artifacts.
+  # The ruleset requires these job names, so keep them.
   build:
     needs: test
     runs-on: ubuntu-latest
@@ -61,20 +64,9 @@ jobs:
 
       - name: Build
         env:
-          GOOS: ${{ matrix.goos }}
-          GOARCH: ${{ matrix.goarch }}
-          CGO_ENABLED: 0
-        run: |
-          VERSION=${{ steps.version.outputs.version }}
-          COMMIT=${{ github.sha }}
-          DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-
-          go build -ldflags "\
-            -X github.com/achronon/cvps/internal/version.Version=${VERSION} \
-            -X github.com/achronon/cvps/internal/version.Commit=${COMMIT} \
-            -X github.com/achronon/cvps/internal/version.Date=${DATE}" \
-            -o cvps-${{ matrix.suffix }} \
-            ./cmd/cvps
+          VERSION: ${{ steps.version.outputs.version }}
+          COMMIT: ${{ github.sha }}
+        run: scripts/build-platform.sh ${{ matrix.goos }} ${{ matrix.goarch }} cvps-${{ matrix.suffix }}
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
